@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Advance Fisioterapia | Perfil</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="page-shell auth-shell">
+    <section class="auth-layout">
+        <div class="auth-copy">
+            <div class="dynamic-tag">Personalize sua conta</div>
+            <div class="eyebrow">Perfil conectado</div>
+            <h1>Ajuste sua identidade e mantenha o vínculo com a clínica.</h1>
+            <p>Atualize nome e e-mail, mantendo o layout integrado com seu painel e sua rotina de atendimento.</p>
+
+            <div class="profile-spotlight">
+                <div class="mini-profile-card compact">
+                    <div class="avatar large">{{ initials }}</div>
+                    <div>
+                        <strong>{{ user['full_name'] }}</strong>
+                        <p>{{ user['email'] }}</p>
+                        <span class="status-pill confirmado">{{ plan_label }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-panel panel">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">Editar perfil</div>
+                    <h2>Informações da conta</h2>
+                </div>
+            </div>
+
+            {% if error %}
+            <div class="alert-box">{{ error }}</div>
+            {% endif %}
+
+            <form method="post" action="/profile" class="auth-form">
+                <label>
+                    Nome completo
+                    <input type="text" name="full_name" value="{{ user['full_name'] }}" required>
+                </label>
+                <label>
+                    E-mail
+                    <input type="email" name="email" value="{{ user['email'] }}" required>
+                </label>
+                <button class="btn-primary wide" type="submit">Salvar alterações</button>
+            </form>
+
+            <div class="auth-footer">
+                <a class="btn-secondary wide" href="/dashboard">Voltar ao dashboard</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

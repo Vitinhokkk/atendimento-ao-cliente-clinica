@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Advance Fisioterapia | Painel Administrativo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="page-shell admin-shell">
+    <section class="hero compact">
+        <div class="hero-copy">
+            <div class="eyebrow">Painel administrativo</div>
+            <h1>Gestão de consultas e status de atendimento.</h1>
+            <p>Bem-vindo(a), {{ user['full_name'] }}. Controle agendamentos, confirme horários e acompanhe o fluxo da clínica em um painel único.</p>
+            <div class="hero-actions">
+                <a class="btn-primary" href="/dashboard">Voltar ao dashboard</a>
+                <a class="btn-secondary" href="/logout">Sair da conta</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">Consultas</div>
+                <h2>Lista de agendamentos</h2>
+            </div>
+        </div>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Paciente</th>
+                        <th>Contato</th>
+                        <th>Serviço</th>
+                        <th>Data / Hora</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in appointments %}
+                    <tr>
+                        <td>
+                            <strong>{{ item['client_name'] }}</strong><br>
+                            <small>{{ item['notes'] or 'Sem observações' }}</small>
+                        </td>
+                        <td>
+                            {{ item['client_phone'] }}<br>
+                            <small>{{ item['client_email'] }}</small>
+                        </td>
+                        <td>{{ item['service'] }}</td>
+                        <td>{{ item['appointment_date'] }} às {{ item['appointment_time'] }}</td>
+                        <td><span class="status-pill {{ item['status']|lower }}">{{ item['status'] }}</span></td>
+                        <td>
+                            <div class="admin-actions">
+                                <form method="post" action="/admin/{{ item['id'] }}/status">
+                                    <input type="hidden" name="status" value="Confirmado">
+                                    <button class="btn-secondary tiny" type="submit">Confirmar</button>
+                                </form>
+                                <form method="post" action="/admin/{{ item['id'] }}/status">
+                                    <input type="hidden" name="status" value="Cancelado">
+                                    <button class="btn-secondary tiny" type="submit">Cancelar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+</body>
+</html>

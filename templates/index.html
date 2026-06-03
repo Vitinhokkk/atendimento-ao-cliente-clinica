@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Advance Fisioterapia | Agendamento</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="page-shell">
+    <section class="hero">
+        <div class="hero-copy">
+            <div class="eyebrow">Clínica de fisioterapia em Sobradinho</div>
+            <h1>Agendamento inteligente para cuidados de fisioterapia e bem-estar.</h1>
+            <p>Advance Fisioterapia conecta atendimento clínico, horários e conveniências em um fluxo simples e organizado para pacientes e equipe.</p>
+            <div class="hero-actions">
+                <a class="btn-primary" href="#agenda">Agendar consulta</a>
+                <a class="btn-secondary" href="/login">Entrar na plataforma</a>
+                <a class="btn-secondary" href="/register">Criar conta</a>
+            </div>
+            {% if logged_user %}
+            <div class="connection-banner">
+                <span class="status-pill confirmado">Conta conectada</span>
+                <p>Você está conectado como <strong>{{ logged_user['full_name'] }}</strong>. <a href="/dashboard">Abrir painel pessoal</a></p>
+            </div>
+            {% endif %}
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <strong>{{ total_appointments }}</strong>
+                    <span>consultas registradas</span>
+                </div>
+                <div class="stat-card">
+                    <strong>{{ pending }}</strong>
+                    <span>pendentes</span>
+                </div>
+                <div class="stat-card">
+                    <strong>{{ confirmed }}</strong>
+                    <span>confirmadas</span>
+                </div>
+                <div class="stat-card">
+                    <strong>{{ today_appointments }}</strong>
+                    <span>para hoje</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-side">
+            <div class="info-panel">
+                <h2>Atendimento completo</h2>
+                <ul>
+                    <li>Fisioterapia, Pilates, Nutrição, Acupuntura</li>
+                    <li>Horários operacionais da manhã e tarde</li>
+                    <li>Agendamento com confirmação e controle de status</li>
+                    <li>Login seguro com painéis dinâmicos para cliente e equipe</li>
+                </ul>
+                <div class="cta-row">
+                    <a class="btn-primary small" href="/login">Acessar conta</a>
+                    <a class="btn-secondary small" href="/register">Criar perfil</a>
+                    <a class="btn-secondary small" href="https://api.whatsapp.com/send?phone=556133871558" target="_blank" rel="noopener">WhatsApp</a>
+                </div>
+            </div>
+
+            <div class="info-panel alt">
+                <h2>Contato direto</h2>
+                <p>(61) 3387-1558</p>
+                <p>advance.fisio@gmail.com</p>
+                <p>Qd. 9 CL 10, Edifício Vienna – Sobradinho/DF</p>
+                <p>Segunda a sexta-feira, 08h às 18h</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-grid" id="agenda">
+        <article class="panel form-panel">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">Nova consulta</div>
+                    <h2>Agende sua sessão</h2>
+                </div>
+                <span class="status-pill">Online</span>
+            </div>
+
+            <form action="/book" method="post">
+                <div class="field-grid">
+                    <label>
+                        Nome completo
+                        <input type="text" name="client_name" placeholder="Ana Silva" value="{{ logged_user['full_name'] if logged_user else '' }}" required>
+                    </label>
+                    <label>
+                        Telefone
+                        <input type="tel" name="client_phone" placeholder="(61) 99999-0000" required>
+                    </label>
+                </div>
+
+                <div class="field-grid">
+                    <label>
+                        E-mail
+                        <input type="email" name="client_email" placeholder="ana@email.com" value="{{ logged_user['email'] if logged_user else '' }}" required>
+                    </label>
+                    <label>
+                        Serviço
+                        <select name="service" required>
+                            {% for service in services %}
+                            <option value="{{ service }}">{{ service }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+
+                <div class="field-grid">
+                    <label>
+                        Data desejada
+                        <input type="date" id="appointment_date" name="appointment_date" required>
+                    </label>
+                    <label>
+                        Horário
+                        <select name="appointment_time" id="appointment_time" required>
+                            <option value="">Selecione a data primeiro</option>
+                        </select>
+                    </label>
+                </div>
+
+                <label>
+                    Observações
+                    <textarea name="notes" rows="4" placeholder="Descreva sintomas, preferência de atendimento ou necessidade especial"></textarea>
+                </label>
+
+                <button class="btn-primary wide" type="submit">Enviar agendamento</button>
+            </form>
+        </article>
+
+        <article class="panel list-panel">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">Fluxo de atendimento</div>
+                    <h2>Visão rápida da rede</h2>
+                </div>
+            </div>
+
+            <div class="service-list">
+                <div class="service-item">
+                    <div>
+                        <h3>Registro da consulta</h3>
+                        <p>Paciente informa dados e serviço desejado.</p>
+                    </div>
+                    <span class="badge">1</span>
+                </div>
+
+                <div class="service-item">
+                    <div>
+                        <h3>Horários disponíveis</h3>
+                        <p>O sistema mostra os horários livres do dia escolhido.</p>
+                    </div>
+                    <span class="badge">2</span>
+                </div>
+
+                <div class="service-item">
+                    <div>
+                        <h3>Confirmação</h3>
+                        <p>Equipe visualiza e ajusta status no painel de gestão.</p>
+                    </div>
+                    <span class="badge">3</span>
+                </div>
+            </div>
+
+            <div class="recent-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Consultas recentes</h2>
+                    </div>
+                </div>
+
+                {% if recent %}
+                    {% for item in recent %}
+                    <div class="schedule-row">
+                        <div>
+                            <strong>{{ item['client_name'] }}</strong>
+                            <p>{{ item['service'] }} • {{ item['appointment_date'] }} às {{ item['appointment_time'] }}</p>
+                        </div>
+                        <span class="status-pill {{ item['status']|lower }}">{{ item['status'] }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="schedule-row empty">
+                        <p>Nenhuma consulta cadastrada ainda.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    </section>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

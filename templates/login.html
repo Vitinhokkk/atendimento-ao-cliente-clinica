@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Advance Fisioterapia | Entrar</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="page-shell auth-shell">
+    <section class="auth-simple-card panel">
+        <div class="auth-simple-copy">
+            <div class="eyebrow">Advance Fisioterapia</div>
+            <h1>Acesse sua rotina de cuidado</h1>
+            <p>Entre com sua conta para acompanhar consultas e lembretes com tranquilidade.</p>
+        </div>
+
+        {% if error %}
+        <div class="alert-box">{{ error }}</div>
+        {% endif %}
+
+        <form action="/login" method="post" class="auth-form">
+            <label>
+                E-mail
+                <input type="email" name="email" placeholder="seu.email@clinica.com" required>
+            </label>
+            <label>
+                Senha
+                <input type="password" name="password" placeholder="Sua senha" required>
+            </label>
+            <button class="btn-primary wide" type="submit">Entrar</button>
+        </form>
+
+        <div class="auth-simple-footer">
+            <p>Ainda não tem conta?</p>
+            <a class="btn-secondary wide" href="/register">Criar minha conta</a>
+        </div>
+    </section>
+</div>
+</body>
+</html>
