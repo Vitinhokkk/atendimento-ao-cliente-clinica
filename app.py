@@ -1,8 +1,9 @@
-from datetime import date
+from datetime import date, datetime
 import os
+import re
 import sqlite3
 from functools import wraps
-from flask import Flask, jsonify, redirect, render_template, request, session, url_for
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for, flash
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
@@ -36,6 +37,31 @@ WORK_HOURS = [
 def get_initials(name):
     parts = [part[0].upper() for part in name.split() if part]
     return "".join(parts[:2]) or "AV"
+
+
+def validate_email(email):
+    """Validate email format"""
+    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    return re.match(pattern, email) is not None
+
+
+def validate_phone(phone):
+    """Validate phone format (Brazilian format)"""
+    # Remove common formatting characters
+    clean_phone = re.sub(r'[^\d]', '', phone)
+    # Check if has 10 or 11 digits
+    return len(clean_phone) >= 10
+
+
+def validate_appointment_date(appointment_date_str):
+    """Ensure appointment date is not in the past"""
+    try:
+        appointment_date = datetime.strptime(appointment_date_str, '%Y-%m-%d').date()
+        if appointment_date < date.today():
+            return False, "Data deve ser igual ou posterior a hoje"
+        return True, None
+    except ValueError:
+        return False, "Formato de data inválido"
 
 
 def get_connection():
@@ -165,8 +191,12 @@ def register():
 
         if not all([full_name, email, password]):
             return render_template("register.html", error="Preencha todos os campos obrigatórios.")
+        if len(password) < 6:
+            return render_template("register.html", error="Senha deve ter pelo menos 6 caracteres.")
         if password != confirm_password:
             return render_template("register.html", error="As senhas não conferem.")
+        if not validate_email(email):
+            return render_template("register.html", error="E-mail inválido.")
         if role not in {"cliente", "funcionario"}:
             return render_template("register.html", error="Tipo de conta inválido.")
 
@@ -368,13 +398,34 @@ def api_slots():
 def book():
     client_name = request.form.get("client_name", "").strip()
     client_phone = request.form.get("client_phone", "").strip()
-    client_email = request.form.get("client_email", "").strip()
+    client_email = request.form.get("client_email", "").strip().lower()
     service = request.form.get("service", "").strip()
     appointment_date = request.form.get("appointment_date", "").strip()
     appointment_time = request.form.get("appointment_time", "").strip()
     notes = request.form.get("notes", "").strip()
 
     if not all([client_name, client_phone, client_email, service, appointment_date, appointment_time]):
+        return redirect(url_for("home"))
+
+    # Validate email
+    if not validate_email(client_email):
+        session["error"] = "E-mail inválido."
+        return redirect(url_for("home"))
+
+    # Validate phone
+    if not validate_phone(client_phone):
+        session["error"] = "Telefone inválido."
+        return redirect(url_for("home"))
+
+    # Validate appointment date
+    is_valid, error_msg = validate_appointment_date(appointment_date)
+    if not is_valid:
+        session["error"] = error_msg
+        return redirect(url_for("home"))
+
+    # Validate service
+    if service not in SERVICE_OPTIONS:
+        session["error"] = "Serviço inválido."
         return redirect(url_for("home"))
 
     conn = get_connection()
@@ -392,8 +443,11 @@ def book():
             if user_id:
                 session["flash_message"] = f"Agendamento enviado para {appointment_date} às {appointment_time}. Seu painel foi atualizado."
                 return redirect(url_for("dashboard"))
+            else:
+                session["success"] = f"Agendamento realizado com sucesso para {appointment_date} às {appointment_time}!"
+                return redirect(url_for("home"))
         except sqlite3.IntegrityError:
-            conn.close()
+            session["error"] = "Este horário já foi agendado. Escolha outro."
             return redirect(url_for("home"))
     finally:
         conn.close()

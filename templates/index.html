@@ -8,6 +8,18 @@
 </head>
 <body>
 <div class="page-shell">
+    {% if session.get('error') %}
+    <div class="alert alert-error">
+        <strong>Erro:</strong> {{ session.pop('error') }}
+    </div>
+    {% endif %}
+    
+    {% if session.get('success') %}
+    <div class="alert alert-success">
+        <strong>Sucesso!</strong> {{ session.pop('success') }}
+    </div>
+    {% endif %}
+    
     <section class="hero">
         <div class="hero-copy">
             <div class="eyebrow">Clínica de fisioterapia em Sobradinho</div>

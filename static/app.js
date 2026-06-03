@@ -2,6 +2,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const dateInput = document.getElementById('appointment_date');
     const timeSelect = document.getElementById('appointment_time');
 
+    if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+    }
+
     if (!dateInput || !timeSelect) return;
 
     const updateSlots = async () => {
@@ -10,6 +15,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!date) {
             timeSelect.innerHTML = '<option value="">Selecione a data primeiro</option>';
+            return;
+        }
+
+        const selectedDate = new Date(date);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (selectedDate < today) {
+            timeSelect.innerHTML = '<option value="">Data deve ser futura</option>';
             return;
         }
 
@@ -29,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 timeSelect.innerHTML = '<option value="">Nenhum horário disponível</option>';
             }
         } catch (error) {
+            console.error('Erro ao carregar horários:', error);
             timeSelect.innerHTML = '<option value="">Erro ao carregar horários</option>';
         }
     };

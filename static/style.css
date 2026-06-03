@@ -435,6 +435,31 @@ input, select, textarea {
     border: 1px solid rgba(34,197,94,0.25);
     color: #b6f6cf;
 }
+
+.alert {
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    font-size: .92rem;
+    animation: floatUp 0.4s ease forwards;
+}
+
+.alert strong {
+    font-weight: 800;
+    margin-right: 6px;
+}
+
+.alert-error {
+    background: rgba(239,68,68,0.14);
+    border: 1px solid rgba(239,68,68,0.26);
+    color: #fecdd3;
+}
+
+.alert-success {
+    background: rgba(34,197,94,0.14);
+    border: 1px solid rgba(34,197,94,0.25);
+    color: #b6f6cf;
+}
 .profile-spotlight {
     margin-top: 16px;
 }
